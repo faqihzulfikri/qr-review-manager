@@ -1,3 +1,7 @@
+import {
+  activateQRCode,
+  disableQRCode,
+} from "./activation-actions";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -141,6 +145,44 @@ export default async function QRCodesPage() {
             <p className="muted" style={{ fontSize: 13 }}>
               Dibuat: {new Date(qr.created_at).toLocaleString("id-ID")}
             </p>
+		{qr.status === "pending" && (
+  <form action={activateQRCode} style={{ marginTop: 15 }}>
+    <input type="hidden" name="id" value={qr.id} />
+
+    <label>Link Google Maps Review</label>
+    <input
+      type="url"
+      name="destination_url"
+      placeholder="https://maps.app.goo.gl/..."
+      required
+    />
+
+    <button className="btn" type="submit">
+      Aktifkan QR
+    </button>
+  </form>
+)}
+
+{qr.status === "active" && (
+  <>
+    <p>
+      Link QR: <a href={`/r/${qr.code}`} target="_blank">
+        /r/{qr.code}
+      </a>
+    </p>
+
+    <form action={disableQRCode}>
+      <input type="hidden" name="id" value={qr.id} />
+      <button
+        className="btn"
+        type="submit"
+        style={{ background: "#b42318" }}
+      >
+        Nonaktifkan QR
+      </button>
+    </form>
+  </>
+)}
           </article>
         ))}
       </section>
