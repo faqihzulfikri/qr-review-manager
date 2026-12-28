@@ -145,7 +145,7 @@ export default async function QRCodesPage() {
             <p className="muted" style={{ fontSize: 13 }}>
               Dibuat: {new Date(qr.created_at).toLocaleString("id-ID")}
             </p>
-		{qr.status === "pending" && (
+		{(qr.status === "pending" || qr.status === "disabled") && (
   <form action={activateQRCode} style={{ marginTop: 15 }}>
     <input type="hidden" name="id" value={qr.id} />
 

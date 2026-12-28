@@ -71,7 +71,7 @@ if (
     })
     .eq("id", id)
     .eq("organization_id", organization.id)
-    .eq("status", "pending");
+    .in("status", ["pending", "disabled"]);
 
   if (error) throw new Error(error.message);
 
