@@ -40,12 +40,27 @@ export async function activateQRCode(formData: FormData) {
     throw new Error("Link tujuan tidak valid.");
   }
 
-  if (
-    parsedUrl.protocol !== "https:" ||
-    !["google.com", "www.google.com", "maps.app.goo.gl", "goo.gl"].includes(parsedUrl.hostname)
-  ) {
-    throw new Error("Gunakan link HTTPS Google Maps yang valid.");
-  }
+  const allowedHosts = [
+  "google.com",
+  "www.google.com",
+  "search.google.com",
+  "maps.google.com",
+  "maps.app.goo.gl",
+  "goo.gl",
+];
+
+const isReviewLink =
+  parsedUrl.hostname === "search.google.com" &&
+  parsedUrl.pathname === "/local/writereview" &&
+  Boolean(parsedUrl.searchParams.get("placeid"));
+
+if (
+  parsedUrl.protocol !== "https:" ||
+  !allowedHosts.includes(parsedUrl.hostname) ||
+  (parsedUrl.hostname === "search.google.com" && !isReviewLink)
+) {
+  throw new Error("Gunakan link HTTPS Google Maps yang valid.");
+}
 
   const { error } = await supabase
     .from("qr_codes")
